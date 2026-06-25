@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Seminar Hall Digital Twin — Login</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="auth-page auth-page--twin">
+    <div class="auth-page__glow" aria-hidden="true"></div>
+
+    <main class="auth-container">
+      <section class="card auth-card auth-card--twin">
+        <header class="auth-header">
+          <div class="auth-header__icon" aria-hidden="true">
+            <span class="auth-header__icon-inner"></span>
+          </div>
+          <div class="auth-header__text">
+            <h1>Smart Seminar Hall Digital Twin</h1>
+            <p class="auth-header__sub">Sign in to open the Smart Hall live dashboard</p>
+          </div>
+        </header>
+
+        <form id="loginForm" class="auth-form auth-form--twin">
+          <label for="username">Username</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            placeholder="Enter username"
+            autocomplete="username"
+            required
+          />
+
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="Enter password"
+            autocomplete="current-password"
+            required
+          />
+
+          <button type="submit" class="btn-primary btn-primary--twin">Sign in</button>
+          <p id="loginMessage" class="form-message form-message--twin"></p>
+        </form>
+
+        <p class="auth-footer-note">Demo login — any username &amp; password works</p>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

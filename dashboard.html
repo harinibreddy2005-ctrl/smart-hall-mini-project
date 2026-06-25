@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Seminar Hall Digital Twin — Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="dashboard-page dashboard-page--twin">
+    <header class="topbar topbar--twin">
+      <div class="topbar__brand">
+        <div class="topbar__icon" aria-hidden="true">
+          <span class="topbar__icon-inner"></span>
+        </div>
+        <div>
+          <h1>Smart Seminar Hall Digital Twin</h1>
+          <p class="topbar__tagline">Live monitoring · mock sensor stream · Open-Meteo outdoor reference</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="status-pill" title="Hall activity">
+          <span id="statusDot" class="status-pill__dot is-idle"></span>
+          <span id="statusLabel" class="status-pill__label">Idle</span>
+        </div>
+        <span id="lastUpdated" class="timestamp">Last updated: --</span>
+        <button id="logoutBtn" type="button" class="btn-secondary btn-secondary--twin">Logout</button>
+      </div>
+    </header>
+
+
+    <!-- A. Real-time monitoring cards -->
+    <section class="monitor-grid" aria-label="Real-time monitoring">
+      <article class="card monitor-card">
+        <p class="monitor-card__title">Temperature</p>
+        <p id="cardTemp" class="monitor-card__value">-- °C</p>
+        <p class="monitor-card__hint">Indoor (simulated)</p>
+      </article>
+      <article class="card monitor-card">
+        <p class="monitor-card__title">Power Consumption</p>
+        <p id="cardPower" class="monitor-card__value">-- W</p>
+        <p class="monitor-card__hint">Live estimate</p>
+      </article>
+      <article class="card monitor-card">
+        <p class="monitor-card__title">Occupancy</p>
+        <p id="cardOcc" class="monitor-card__value">-- / 120</p>
+        <p class="monitor-card__hint">People in hall</p>
+      </article>
+      <article class="card monitor-card">
+        <p class="monitor-card__title">AC Status</p>
+        <p id="cardAc" class="monitor-card__value">--</p>
+        <p class="monitor-card__hint">HVAC</p>
+      </article>
+      <article class="card monitor-card">
+        <p class="monitor-card__title">Lights Status</p>
+        <p id="cardLights" class="monitor-card__value">--</p>
+        <p class="monitor-card__hint">Lighting</p>
+      </article>
+    </section>
+
+    <!-- Outdoor weather — above power chart -->
+    <section class="card section-block outdoor-above-charts" aria-label="Outdoor weather">
+      <h2 class="section-title">Outdoor (Open-Meteo)</h2>
+      <p class="subtext">No API key · refreshes every 60s</p>
+      <div id="weatherLoading" class="loader-wrap">
+        <div class="spinner"></div>
+        <span>Loading…</span>
+      </div>
+      <div id="weatherError" class="error-box hidden">Could not load outdoor weather.</div>
+      <div class="metric-row metric-row--compact outdoor-metrics">
+        <div class="metric-item">
+          <span class="icon">🌡️</span>
+          <div>
+            <p class="metric-label">Outdoor temp</p>
+            <p id="outdoorTemp" class="metric-value">--</p>
+          </div>
+        </div>
+        <div class="metric-item">
+          <span class="icon">💧</span>
+          <div>
+            <p class="metric-label">Humidity</p>
+            <p id="outdoorHumidity" class="metric-value">--</p>
+          </div>
+        </div>
+      </div>
+      <div class="comfort-inline">
+        <p class="metric-label">Comfort (outdoor)</p>
+        <p id="comfortScore" class="comfort-score comfort-score--sm">-- / 100</p>
+        <div class="comfort-status-row">
+          <span class="metric-label">Status:</span>
+          <span id="comfortLabel" class="comfort-label neutral">--</span>
+        </div>
+        <div id="comfortDot" class="comfort-dot neutral"></div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="charts-section" aria-label="Charts">
+      <div class="card chart-wrap">
+        <h3 class="chart-title">Power Consumption (W)</h3>
+        <div class="chart-canvas-box">
+          <canvas id="chartPower" width="400" height="220"></canvas>
+        </div>
+      </div>
+      <div class="card chart-wrap">
+        <h3 class="chart-title">Temperature (°C)</h3>
+        <div class="chart-canvas-box">
+          <canvas id="chartTemp" width="400" height="220"></canvas>
+        </div>
+      </div>
+      <div class="card chart-wrap chart-wrap--wide">
+        <h3 class="chart-title">Daily Energy Usage (kWh)</h3>
+        <div class="chart-canvas-box">
+          <canvas id="chartBar" width="800" height="220"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- E + F + G + Extra + Weather -->
+    <div class="dashboard-columns">
+      <section id="twinRoot" class="card twin-panel">
+        <h2 class="section-title">Digital Twin (2D)</h2>
+        <p class="subtext twin-hint">Green = normal · Red = alert / high usage</p>
+        <div class="twin-stage">
+          <div class="twin-lights-row">
+            <span class="twin-label">Lights</span>
+            <div class="twin-lights" aria-hidden="true">
+              <span class="twin-light"></span><span class="twin-light"></span><span class="twin-light"></span><span class="twin-light"></span><span class="twin-light"></span><span class="twin-light"></span>
+              <span class="twin-light"></span><span class="twin-light"></span><span class="twin-light"></span><span class="twin-light"></span><span class="twin-light"></span><span class="twin-light"></span>
+              <span class="twin-light"></span><span class="twin-light"></span><span class="twin-light"></span><span class="twin-light"></span><span class="twin-light"></span><span class="twin-light"></span>
+            </div>
+          </div>
+          <div class="twin-ac-wrap">
+            <div id="twinAc" class="twin-ac">
+              <span class="twin-ac__title">AC</span>
+              <span id="twinAcLabel" class="twin-ac__state">--</span>
+            </div>
+          </div>
+          <div class="twin-stage-box">Seminar stage</div>
+          <div class="twin-seating">
+            <div class="twin-seating__head">
+              <span>Seating</span>
+              <span id="twinOccLabel">--</span>
+            </div>
+            <div id="twinSeats" class="twin-seats-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="aside-stack">
+        <section class="card section-block">
+          <h2 class="section-title">Alerts</h2>
+          <div id="alertsList" class="alerts-list"></div>
+        </section>
+
+        <section class="card section-block">
+          <h2 class="section-title">Predictions</h2>
+          <p class="subtext">From recent power &amp; temperature trends (simulated).</p>
+          <div class="prediction-row">
+            <span class="metric-label">Predicted power (next)</span>
+            <strong id="predictedPower" class="prediction-value">-- W</strong>
+          </div>
+          <div class="prediction-row">
+            <span class="metric-label">Maintenance</span>
+            <p id="maintenanceText" class="prediction-maint">--</p>
+          </div>
+          <div class="risk-row">
+            <span class="metric-label">Risk level</span>
+            <span id="riskPct" class="risk-pct">--%</span>
+          </div>
+          <div class="risk-bar">
+            <div id="riskBarFill" class="risk-bar__fill"></div>
+          </div>
+        </section>
+
+        <section class="card section-block controls-block">
+          <h2 class="section-title">Controls (optional)</h2>
+          <p class="subtext">Override AC / lights for the mock controller.</p>
+          <div class="control-group">
+            <span class="control-label">AC</span>
+            <div class="control-buttons">
+              <button type="button" id="btnAcOn" class="btn-ctrl btn-ctrl--on">ON</button>
+              <button type="button" id="btnAcOff" class="btn-ctrl btn-ctrl--off">OFF</button>
+              <button type="button" id="btnAcAuto" class="btn-ctrl btn-ctrl--auto">Auto</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Lights</span>
+            <div class="control-buttons">
+              <button type="button" id="btnLightsOn" class="btn-ctrl btn-ctrl--on">ON</button>
+              <button type="button" id="btnLightsOff" class="btn-ctrl btn-ctrl--off">OFF</button>
+              <button type="button" id="btnLightsAuto" class="btn-ctrl btn-ctrl--auto">Auto</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card section-block">
+          <h2 class="section-title">YOLO occupancy (simulated)</h2>
+          <p class="subtext">Drag to mimic people-count from a detector pipeline.</p>
+          <label for="simOccupancy">People count</label>
+          <input id="simOccupancy" type="range" min="0" max="120" value="35" />
+        </section>
+      </aside>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="js/mockTwinApi.js"></script>
+    <script src="js/dashboard.js"></script>
+  </body>
+</html>
